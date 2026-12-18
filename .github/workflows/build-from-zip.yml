@@ -18,15 +18,12 @@ jobs:
 
       - name: Unzip project files
         run: |
-          if [ -f "picasa-offline-android-v2-fixed.zip" ]; then
+          if [ -f "picasa-offline-android-v3-github-ready.zip" ]; then
+            echo "Found picasa-offline-android-v3-github-ready.zip — unzipping..."
+            unzip -o picasa-offline-android-v3-github-ready.zip
+          elif [ -f "picasa-offline-android-v2-fixed.zip" ]; then
             echo "Found picasa-offline-android-v2-fixed.zip — unzipping..."
             unzip -o picasa-offline-android-v2-fixed.zip
-          elif [ -f "picasa-offline-android-v2-github-ready.zip" ]; then
-            echo "Found picasa-offline-android-v2-github-ready.zip — unzipping..."
-            unzip -o picasa-offline-android-v2-github-ready.zip
-          elif [ -f "picasa-offline-android-github-ready.zip" ]; then
-            echo "Found picasa-offline-android-github-ready.zip — unzipping..."
-            unzip -o picasa-offline-android-github-ready.zip
           else
             echo "ERROR: No Picasa ZIP found in repo root. Files present:"
             ls -la
@@ -62,16 +59,27 @@ jobs:
           fi
           chmod +x ./gradlew
 
-      - name: Download mobile_face_net.tflite into assets
+      - name: Download and verify mobile_face_net.tflite
         run: |
           mkdir -p app/src/main/assets
-          if [ ! -f app/src/main/assets/mobile_face_net.tflite ]; then
+          MODEL="app/src/main/assets/mobile_face_net.tflite"
+          if [ ! -f "$MODEL" ] || [ $(stat -c%s "$MODEL" 2>/dev/null || echo 0) -lt 1000000 ]; then
             echo "Downloading MobileFaceNet model..."
-            curl -L -o app/src/main/assets/mobile_face_net.tflite \
+            curl -fSL -o "$MODEL" \
               "https://raw.githubusercontent.com/sirius-ai/MobileFaceNet_TF/master/arch/pretrained_model/MobileFaceNet_9925_9680.tflite" \
-              || echo "Download failed — building in detection-only fallback mode."
+              || curl -fSL -o "$MODEL" \
+              "https://github.com/MCarlomagno/FaceRecognitionAuth/raw/master/assets/mobilefacenet.tflite" \
+              || echo "WARNING: Model download failed."
           fi
           ls -lh app/src/main/assets/
+          if [ -f "$MODEL" ]; then
+            SIZE=$(stat -c%s "$MODEL")
+            echo "Model file size: $SIZE bytes"
+            if [ "$SIZE" -lt 1000000 ]; then
+              echo "WARNING: Model file is smaller than 1 MB ($SIZE bytes); removing invalid file."
+              rm -f "$MODEL"
+            fi
+          fi
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon --stacktrace
@@ -79,6 +87,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: picasa-offline-v2-debug-apk
+          name: picasa-offline-v3-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
