@@ -18,10 +18,18 @@ jobs:
 
       - name: Unzip project files
         run: |
-          if [ -f "picasa-offline-android-v2-github-ready.zip" ]; then
+          if [ -f "picasa-offline-android-v2-fixed.zip" ]; then
+            echo "Found picasa-offline-android-v2-fixed.zip — unzipping..."
+            unzip -o picasa-offline-android-v2-fixed.zip
+          elif [ -f "picasa-offline-android-v2-github-ready.zip" ]; then
+            echo "Found picasa-offline-android-v2-github-ready.zip — unzipping..."
             unzip -o picasa-offline-android-v2-github-ready.zip
+          elif [ -f "picasa-offline-android-github-ready.zip" ]; then
+            echo "Found picasa-offline-android-github-ready.zip — unzipping..."
+            unzip -o picasa-offline-android-github-ready.zip
           else
-            echo "ERROR: picasa-offline-android-v2-github-ready.zip not found in repo root."
+            echo "ERROR: No Picasa ZIP found in repo root. Files present:"
+            ls -la
             exit 1
           fi
 
