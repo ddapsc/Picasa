@@ -18,7 +18,10 @@ jobs:
 
       - name: Unzip project files
         run: |
-          if [ -f "picasa-offline-android-v3-github-ready.zip" ]; then
+          if [ -f "picasa-offline-android-v4-github-ready.zip" ]; then
+            echo "Found picasa-offline-android-v4-github-ready.zip — unzipping..."
+            unzip -o picasa-offline-android-v4-github-ready.zip
+          elif [ -f "picasa-offline-android-v3-github-ready.zip" ]; then
             echo "Found picasa-offline-android-v3-github-ready.zip — unzipping..."
             unzip -o picasa-offline-android-v3-github-ready.zip
           elif [ -f "picasa-offline-android-v2-fixed.zip" ]; then
@@ -87,6 +90,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: picasa-offline-v3-debug-apk
+          name: picasa-offline-v4-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
