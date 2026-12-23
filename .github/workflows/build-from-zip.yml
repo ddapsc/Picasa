@@ -18,24 +18,10 @@ jobs:
 
       - name: Unzip project files
         run: |
-          if [ -f "picasa-offline-android-v7-github-ready.zip" ]; then
-            echo "Found picasa-offline-android-v7-github-ready.zip — unzipping..."
-            unzip -o picasa-offline-android-v7-github-ready.zip
-          elif [ -f "picasa-offline-android-v6-github-ready.zip" ]; then
-            echo "Found picasa-offline-android-v6-github-ready.zip — unzipping..."
-            unzip -o picasa-offline-android-v6-github-ready.zip
-          elif [ -f "picasa-offline-android-v5-github-ready.zip" ]; then
-            echo "Found picasa-offline-android-v5-github-ready.zip — unzipping..."
-            unzip -o picasa-offline-android-v5-github-ready.zip
-          elif [ -f "picasa-offline-android-v4-github-ready.zip" ]; then
-            echo "Found picasa-offline-android-v4-github-ready.zip — unzipping..."
-            unzip -o picasa-offline-android-v4-github-ready.zip
-          elif [ -f "picasa-offline-android-v3-github-ready.zip" ]; then
-            echo "Found picasa-offline-android-v3-github-ready.zip — unzipping..."
-            unzip -o picasa-offline-android-v3-github-ready.zip
-          elif [ -f "picasa-offline-android-v2-fixed.zip" ]; then
-            echo "Found picasa-offline-android-v2-fixed.zip — unzipping..."
-            unzip -o picasa-offline-android-v2-fixed.zip
+          ZIP_FILE=$(ls -t picasa-offline-android*.zip 2>/dev/null | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Found $ZIP_FILE — unzipping..."
+            unzip -o "$ZIP_FILE"
           else
             echo "ERROR: No Picasa ZIP found in repo root. Files present:"
             ls -la
