@@ -18,7 +18,7 @@ jobs:
 
       - name: Unzip project files
         run: |
-          ZIP_FILE=$(ls -t picasa-offline-android*.zip 2>/dev/null | head -n 1)
+          ZIP_FILE=$(ls -v picasa-offline-android*.zip 2>/dev/null | tail -n 1)
           if [ -n "$ZIP_FILE" ]; then
             echo "Found $ZIP_FILE — unzipping..."
             unzip -o "$ZIP_FILE"
@@ -85,6 +85,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: picasa-offline-v7-debug-apk
+          name: picasa-offline-v10-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
